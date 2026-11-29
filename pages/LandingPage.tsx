@@ -411,12 +411,12 @@ const LandingPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* 16:9 Sales Video (SketchUp -> render), streamed from Bunny Stream (library 494628) */}
+                {/* 9:16 Sales Video, streamed from Bunny Stream (library 598061) */}
                 <div className="phone-landing-4">
                   <HeroReelPlayer
-                    aspect="landscape"
+                    aspect="portrait"
                     poster="/videos/hero-sales-poster.jpg"
-                    bunnyEmbed="https://iframe.mediadelivery.net/embed/494628/c9b504cf-3545-42e2-8638-50fe79198928"
+                    bunnyEmbed="https://iframe.mediadelivery.net/embed/598061/77788e98-1851-4c96-bfb2-a1c74a031c7d"
                     bunnyPrimary
                   />
                 </div>
