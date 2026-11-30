@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronsLeftRight } from 'lucide-react';
+import { animate, motion, useInView, useMotionValue, useTransform } from 'framer-motion';
+import { ChevronLeft, ChevronRight, ChevronsLeftRight } from 'lucide-react';
 
 /*
- * "SketchUp model → final render" showcase.
+ * "SketchUp model → final render" showcase: one compact slider of small before/after wipe cards.
  * Images live in /public/before-after as {id}-sketch.webp and {id}-render.webp (same size, same camera).
  */
 
@@ -25,43 +25,45 @@ export const SKETCH_PAIRS = [
 
 const src = (id: string, kind: 'sketch' | 'render') => `/before-after/${id}-${kind}.webp`;
 
-/* Drag-to-compare slider. Each pair wipes sketch -> render on its own, then calls onDone so the showcase moves to the next pair.
- * Dragging pauses it; it resumes 3 s after the visitor lets go. */
-const CompareSlider: React.FC<{ id: string; title: string; tool: string; onDone: () => void }> = ({ id, title, tool, onDone }) => {
+type Pair = (typeof SKETCH_PAIRS)[number];
+
+/* Small drag-to-compare card. Inactive cards rest at a 50/50 split; the active one wipes sketch -> render,
+ * then calls onDone so the slider moves on. Dragging pauses autoplay; it resumes 3 s after letting go. */
+const WipeCard: React.FC<Pair & { active: boolean; running: boolean; onDone: () => void; onGrab: () => void; onRelease: () => void }> = ({
+  id, title, tool, active, running, onDone, onGrab, onRelease,
+}) => {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.5 });
-  const pos = useMotionValue(100);
+  const pos = useMotionValue(50);
   const clip = useTransform(pos, (p) => `inset(0 0 0 ${p}%)`);
   const left = useTransform(pos, (p) => `${p}%`);
-  const [touched, setTouched] = useState(false);
-  const [pct, setPct] = useState(100);
-  const resumeTimer = useRef<number>();
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
-  useMotionValueEvent(pos, 'change', (p) => setPct(Math.round(p)));
 
   useEffect(() => {
-    if (!inView || touched) return;
+    if (!active) {
+      const c = animate(pos, 50, { duration: 0.4 });
+      return () => c.stop();
+    }
+    if (!running) return;
     let cancelled = false;
     let controls: ReturnType<typeof animate> | undefined;
     const wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
     (async () => {
-      if (pos.get() > 95) await wait(350); // show the SketchUp model first
+      if (pos.get() < 5 || pos.get() === 50) {
+        controls = animate(pos, 100, { duration: 0.35 }); // show the SketchUp model first
+        await controls;
+        if (cancelled) return;
+        await wait(400);
+      }
       if (cancelled) return;
       controls = animate(pos, 0, { duration: 1.1 * (pos.get() / 100) + 0.2, ease: [0.65, 0, 0.35, 1] });
       await controls;
       if (cancelled) return;
-      await wait(800); // hold on the render
+      await wait(900); // hold on the render
       if (!cancelled) doneRef.current();
     })();
     return () => { cancelled = true; controls?.stop(); };
-  }, [inView, touched, id, pos]);
-
-  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
-  const releaseLater = () => {
-    window.clearTimeout(resumeTimer.current);
-    resumeTimer.current = window.setTimeout(() => setTouched(false), 3000);
-  };
+  }, [active, running, pos]);
 
   const moveTo = (clientX: number) => {
     const r = ref.current!.getBoundingClientRect();
@@ -70,67 +72,85 @@ const CompareSlider: React.FC<{ id: string; title: string; tool: string; onDone:
 
   return (
     <div
-      ref={ref}
-      className="relative aspect-[16/10] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
-      onPointerDown={(e) => {
-        setTouched(true);
-        (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-        window.clearTimeout(resumeTimer.current);
-        moveTo(e.clientX);
-      }}
-      onPointerUp={releaseLater}
-      onPointerCancel={releaseLater}
-      onPointerMove={(e) => e.buttons && moveTo(e.clientX)}
-      role="slider"
-      aria-label={`${title}: SketchUp model compared with final render`}
-      aria-valuenow={pct}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          setTouched(true);
-          releaseLater();
-          pos.set(Math.min(100, Math.max(0, pos.get() + (e.key === 'ArrowLeft' ? -5 : 5))));
-        }
-      }}
+      className={`w-[72%] shrink-0 snap-center rounded-xl border bg-zinc-900 p-1.5 transition-colors sm:w-[300px] ${
+        active ? 'border-amber-400' : 'border-zinc-800'
+      }`}
     >
-      <img src={src(id, 'sketch')} alt={`${title} SketchUp model`} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-      <motion.img
-        src={src(id, 'render')}
-        alt={`${title} final render`}
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ clipPath: clip }}
-        draggable={false}
-      />
-
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-zinc-900 shadow">
-        SketchUp model
-      </span>
-      <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-zinc-950/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-amber-300 shadow">
-        Final render
-      </span>
-      <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-md bg-zinc-950/80 px-2 py-1 font-mono text-[10px] text-zinc-200">
-        <span className="size-1.5 rounded-full bg-emerald-400" />
-        {title} · {tool}
-      </span>
-
-      <motion.div className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.5)]" style={{ left }}>
-        <div className="absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-zinc-950/70 text-white backdrop-blur">
-          <ChevronsLeftRight className="size-5" />
-        </div>
-      </motion.div>
+      <div
+        ref={ref}
+        className="relative aspect-[4/3] w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-lg bg-zinc-800"
+        onPointerDown={(e) => {
+          onGrab();
+          (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+          moveTo(e.clientX);
+        }}
+        onPointerUp={onRelease}
+        onPointerCancel={onRelease}
+        onPointerMove={(e) => e.buttons && moveTo(e.clientX)}
+        role="slider"
+        aria-label={`${title}: SketchUp model compared with final render`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            onGrab();
+            onRelease();
+            pos.set(Math.min(100, Math.max(0, pos.get() + (e.key === 'ArrowLeft' ? -5 : 5))));
+          }
+        }}
+      >
+        <img src={src(id, 'sketch')} alt={`${title} SketchUp model`} loading="lazy" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <motion.img
+          src={src(id, 'render')}
+          alt={`${title} final render`}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ clipPath: clip }}
+          draggable={false}
+        />
+        <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-white/90 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wide text-zinc-900">
+          Model
+        </span>
+        <span className="pointer-events-none absolute right-1.5 top-1.5 rounded-full bg-zinc-950/85 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wide text-amber-300">
+          Render
+        </span>
+        <motion.div className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(0,0,0,0.5)]" style={{ left }}>
+          <div className="absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-zinc-950/70 text-white backdrop-blur">
+            <ChevronsLeftRight className="size-3.5" />
+          </div>
+        </motion.div>
+      </div>
+      <div className="flex items-center justify-between px-1 pb-0.5 pt-1.5 font-mono text-[10px]">
+        <span className="font-semibold text-zinc-100">{title}</span>
+        <span className="text-zinc-500">{tool}</span>
+      </div>
     </div>
   );
 };
 
 export const SketchToRenderShowcase: React.FC = () => {
   const [active, setActive] = useState(0);
-  const pair = SKETCH_PAIRS[active];
+  const [paused, setPaused] = useState(false);
   const strip = useRef<HTMLDivElement>(null);
-  const next = () => setActive((i) => (i + 1) % SKETCH_PAIRS.length);
+  const inView = useInView(strip, { amount: 0.5 });
+  const resumeTimer = useRef<number>();
+  const n = SKETCH_PAIRS.length;
+  const go = (i: number) => setActive(((i % n) + n) % n);
 
-  // keep the active thumbnail in view inside the strip (scrolls the strip only, never the page)
+  useEffect(() => () => window.clearTimeout(resumeTimer.current), []);
+  const grab = (i: number) => {
+    window.clearTimeout(resumeTimer.current);
+    setPaused(true);
+    setActive(i);
+  };
+  const releaseLater = () => {
+    window.clearTimeout(resumeTimer.current);
+    resumeTimer.current = window.setTimeout(() => setPaused(false), 3000);
+  };
+
+  // keep the active card centred inside the strip (scrolls the strip only, never the page)
   useEffect(() => {
     const el = strip.current, card = el?.children[active] as HTMLElement | undefined;
     if (el && card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: 'smooth' });
@@ -143,40 +163,52 @@ export const SketchToRenderShowcase: React.FC = () => {
           Student Work · SketchUp → Render
         </span>
         <h2 className="font-heading text-2xl font-bold leading-tight text-white sm:text-3xl">
-          What our students model. <span className="text-amber-400">What they get.</span>
+          Our Students <span className="text-amber-400">Create</span>
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-400">
-          Every student project starts as a SketchUp model and ends as a photoreal render. Drag to compare.
-        </p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm text-zinc-400">Drag any image to compare.</p>
       </div>
 
-      <div className="mx-auto max-w-3xl px-3 sm:px-4">
-        <CompareSlider key={pair.id} {...pair} onDone={next} />
+      <div className="relative">
+        <div ref={strip} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+          {SKETCH_PAIRS.map((p, i) => (
+            <WipeCard
+              key={p.id}
+              {...p}
+              active={i === active}
+              running={inView && !paused}
+              onDone={() => go(active + 1)}
+              onGrab={() => grab(i)}
+              onRelease={releaseLater}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-label="Previous"
+          onClick={() => { grab(active - 1 < 0 ? n - 1 : active - 1); releaseLater(); }}
+          className="absolute left-2 top-[42%] flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-zinc-950/80 text-white shadow-lg ring-1 ring-zinc-700 hover:bg-zinc-800"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next"
+          onClick={() => { grab((active + 1) % n); releaseLater(); }}
+          className="absolute right-2 top-[42%] flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-zinc-950/80 text-white shadow-lg ring-1 ring-zinc-700 hover:bg-zinc-800"
+        >
+          <ChevronRight className="size-4" />
+        </button>
       </div>
 
-      {/* All pairs, side by side */}
-      <div ref={strip} className="relative mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
+      <div className="mt-2 flex justify-center gap-1">
         {SKETCH_PAIRS.map((p, i) => (
           <button
             key={p.id}
             type="button"
-            onClick={() => setActive(i)}
-            className={`group w-[82%] shrink-0 snap-center cursor-pointer rounded-xl border bg-zinc-900 p-1.5 text-left transition-colors sm:w-[360px] ${
-              i === active ? 'border-amber-400' : 'border-zinc-800 hover:border-zinc-600'
-            }`}
-          >
-            <div className="relative grid grid-cols-2 gap-1.5">
-              <img src={src(p.id, 'sketch')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
-              <img src={src(p.id, 'render')} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" draggable={false} />
-              <span className="absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-zinc-900 bg-amber-400 text-zinc-950 shadow-lg transition-transform group-hover:scale-110">
-                <ArrowRight className="size-3.5 stroke-[3]" />
-              </span>
-            </div>
-            <div className="flex items-center justify-between px-1 pb-0.5 pt-1.5 font-mono text-[10px]">
-              <span className="font-semibold text-zinc-100">{p.title}</span>
-              <span className="text-zinc-500">{p.tool}</span>
-            </div>
-          </button>
+            aria-label={`Show ${p.title}`}
+            onClick={() => { grab(i); releaseLater(); }}
+            className={`h-1.5 cursor-pointer rounded-full transition-all ${i === active ? 'w-4 bg-amber-400' : 'w-1.5 bg-zinc-700'}`}
+          />
         ))}
       </div>
     </div>

@@ -9,7 +9,7 @@ import { COURSES, BUNDLE_PRICE, BUNDLE_ORIGINAL_PRICE } from '../constants';
 import { openRazorpayCheckout } from '../services/razorpay';
 import { HeroReelPlayer } from '../components/HeroReelPlayer';
 import { AnimatedPriceSlash } from '../components/AnimatedPriceSlash';
-import { LiveClassesBanner, RendersBanner } from '../components/PromoBanners';
+import { RendersBanner } from '../components/PromoBanners';
 import { SketchToRenderShowcase } from '../components/SketchToRender';
 import {
   Logo, Pattern, SocialProofToast,
@@ -29,7 +29,7 @@ const getSameDayDate = () => {
 };
 
 /* ─── Sticky-bar label that flips between two calls to action ─── */
-const STICKY_LABELS = ['Start Earning', 'Download Now'];
+const STICKY_LABELS = ['Download all Courses'];
 const RotatingCtaLabel = () => {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -63,7 +63,7 @@ const CtaWithTimer = ({
   timeLeft, 
   onClick, 
   variant = 'default', 
-  title = 'START EARNING WITH 3D DESIGN',
+  title = 'DOWNLOAD ALL COURSES',
   subtext = 'Instant Google Drive Access • Verified Skill Certificate Included'
 }: { 
   timeLeft?: { h: number; m: number; s: number }; 
@@ -380,7 +380,7 @@ const LandingPage: React.FC = () => {
                   </div>
                   <h1 className="font-heading font-bold text-zinc-950 tracking-tight leading-[1.18] max-w-2xl mx-auto">
                     <span className="block text-2xl sm:text-4xl md:text-5xl">
-                      Learn to Design Realistic Interiors & Exteriors — From Zero
+                      Learn 3D Interior & Exterior Design in 15 Days
                     </span>
                   </h1>
                 </div>
@@ -407,7 +407,14 @@ const LandingPage: React.FC = () => {
                 {/* Impulse Price Anchor */}
                 <div className="text-center mb-5">
                   <span className="inline-block text-xs sm:text-sm text-zinc-700 font-normal bg-zinc-100/90 border border-zinc-200 px-3.5 py-1.5 rounded-2xl sm:rounded-full shadow-2xs">
-                    Design homes, offices &amp; villas clients pay ₹25k+ for | Only <strong className="text-zinc-950 font-bold font-mono">₹999</strong> (Nothing extra)
+                    <span className="inline-flex items-center gap-2">
+                      <span className="flex -space-x-2 shrink-0">
+                        {[['living', 'Home'], ['office', 'Office'], ['villa', 'Villa']].map(([id, label]) => (
+                          <img key={id} src={`/before-after/thumbs/${id}.webp`} alt={label} title={label} width={28} height={28} className="size-6 sm:size-7 rounded-full object-cover ring-2 ring-white" />
+                        ))}
+                      </span>
+                      <span>Learn to Design Homes, Offices and Villas</span>
+                    </span>
                   </span>
                 </div>
 
@@ -415,7 +422,7 @@ const LandingPage: React.FC = () => {
                 <div className="phone-landing-4">
                   <HeroReelPlayer
                     aspect="portrait"
-                    poster="/videos/hero-sales-poster.jpg"
+                    poster="/videos/hero-sales-poster.webp"
                     bunnyEmbed="https://iframe.mediadelivery.net/embed/598061/77788e98-1851-4c96-bfb2-a1c74a031c7d"
                     bunnyPrimary
                   />
@@ -517,15 +524,11 @@ const LandingPage: React.FC = () => {
                     timeLeft={timeLeft} 
                     onClick={openPaymentModal} 
                     variant="default"
-                    title="START MY 3D DESIGN CAREER"
+                    title="DOWNLOAD ALL COURSES"
                     subtext="Instant Access in 60 Seconds • UPI / GPay / Cards Accepted"
                   />
                 </div>
 
-                {/* Live Doubt Classes Every Week Graphic (Right Below 1st CTA) */}
-                <div className="max-w-xl mx-auto mb-5 px-2 flex justify-center">
-                  <LiveClassesBanner onClick={openPaymentModal} className="max-w-[500px] drop-shadow-sm" />
-                </div>
 
                 {/* Banner Below CTA */}
                 <div className="max-w-xl mx-auto mb-4 px-2 flex justify-center">
@@ -541,7 +544,7 @@ const LandingPage: React.FC = () => {
             <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-zinc-950 text-white overflow-hidden">
               <SketchToRenderShowcase />
 
-              <div className="text-center mt-6">
+              <div className="text-center mt-5">
                 <button
                   onClick={openPaymentModal}
                   className="btn-3d-light px-7 py-3 font-heading font-bold text-xs sm:text-sm cursor-pointer select-none inline-flex items-center gap-2"
@@ -549,6 +552,43 @@ const LandingPage: React.FC = () => {
                   <span>Make Renders Like These</span>
                   <Download size={15} className="shrink-0 stroke-[2.5]" />
                 </button>
+              </div>
+            </section>
+
+            <Pattern />
+
+            {/* ═══ 5. WHO IS THIS FOR ═══ */}
+            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-white">
+              <div className="px-3 sm:px-4">
+                <div className="text-center mb-6">
+                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
+                    🎯 Who this bundle is for
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
+                    Designed for Anyone Who Wants to Design Spaces
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+                  {WHO_IS_THIS_FOR.map((item, idx) => (
+                    <div key={idx} className="bg-zinc-50 border border-zinc-200/90 rounded-xl p-3.5 sm:p-4 transition-colors duration-150 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xl p-1 bg-white rounded-lg border border-zinc-200">{item.icon}</span>
+                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider bg-zinc-200/80 text-zinc-800 px-2 py-0.5 rounded border border-zinc-300/60">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <h3 className="font-heading font-bold text-zinc-950 text-sm sm:text-base mb-1">{item.role}</h3>
+                        <p className="text-zinc-600 text-xs leading-relaxed mb-2.5">{item.desc}</p>
+                      </div>
+                      <div className="pt-2 border-t border-zinc-200/60 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                        <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+                        <span><span className="highlight-green">✓ 100% Ideal For You</span></span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </section>
 
@@ -563,7 +603,7 @@ const LandingPage: React.FC = () => {
                     timeLeft={timeLeft} 
                     onClick={openPaymentModal} 
                     variant="default"
-                    title="GET JOB-READY IN 15 DAYS"
+                    title="DOWNLOAD ALL COURSES"
                     subtext="Instant Access in 60 Seconds • UPI / GPay / Cards Accepted"
                   />
                 </div>
@@ -634,45 +674,8 @@ const LandingPage: React.FC = () => {
                 {/* Mentors Image */}
                 <div className="max-w-3xl mx-auto mt-8 text-center">
                   <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 sm:p-3">
-                    <img src="/renders/mentors.png" alt="Industry Mentors" className="w-full h-auto object-contain" loading="lazy" />
+                    <img src="/renders/mentors.webp" alt="Industry Mentors" className="w-full h-auto object-contain" loading="lazy" />
                   </div>
-                </div>
-              </div>
-            </section>
-
-            <Pattern />
-
-            {/* ═══ 5. WHO IS THIS FOR ═══ */}
-            <section className="screen-line-before screen-line-after border-x border-grid py-8 sm:py-12 bg-white">
-              <div className="px-3 sm:px-4">
-                <div className="text-center mb-6">
-                  <span className="text-[10px] sm:text-xs font-mono font-medium text-zinc-700 bg-zinc-100 border border-zinc-200 px-3 py-0.5 rounded-full">
-                    🎯 Who this bundle is for
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold text-zinc-950 mt-2">
-                    Designed for Anyone Who Wants to Design Spaces
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                  {WHO_IS_THIS_FOR.map((item, idx) => (
-                    <div key={idx} className="bg-zinc-50 border border-zinc-200/90 rounded-xl p-3.5 sm:p-4 transition-colors duration-150 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xl p-1 bg-white rounded-lg border border-zinc-200">{item.icon}</span>
-                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider bg-zinc-200/80 text-zinc-800 px-2 py-0.5 rounded border border-zinc-300/60">
-                            {item.badge}
-                          </span>
-                        </div>
-                        <h3 className="font-heading font-bold text-zinc-950 text-sm sm:text-base mb-1">{item.role}</h3>
-                        <p className="text-zinc-600 text-xs leading-relaxed mb-2.5">{item.desc}</p>
-                      </div>
-                      <div className="pt-2 border-t border-zinc-200/60 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                        <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-                        <span><span className="highlight-green">✓ 100% Ideal For You</span></span>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             </section>
@@ -812,7 +815,7 @@ const LandingPage: React.FC = () => {
                     timeLeft={timeLeft} 
                     onClick={openPaymentModal} 
                     variant="white"
-                    title="START EARNING + 6 FREE BONUSES"
+                    title="DOWNLOAD ALL COURSES + 6 FREE BONUSES"
                   />
                 </div>
               </div>

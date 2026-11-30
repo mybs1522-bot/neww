@@ -15,7 +15,7 @@ type HeroReelPlayerProps = {
 
 export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   src = '/videos/hero-reel.mp4',
-  poster = '/videos/hero-poster.jpg',
+  poster = '/videos/hero-poster.webp',
   aspect = 'portrait',
   bunnyEmbed = DEFAULT_BUNNY,
   bunnyPrimary = false,
@@ -26,6 +26,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   const [isMuted, setIsMuted] = useState<boolean>(true);
   const [isAutoplayBlocked, setIsAutoplayBlocked] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(bunnyPrimary && !!bunnyEmbed);
+  const [frameReady, setFrameReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -107,13 +108,18 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : bunnyEmbed ? (
+          <>
+          {/* poster paints instantly while the Bunny player boots, then the player fades in over it */}
+          <img src={poster} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
           <iframe 
             src={`${bunnyEmbed}?autoplay=true&loop=true&muted=true&preload=true&responsive=true&playsinline=true`} 
             loading="eager" 
-            style={{ border: 0, position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }} 
+            onLoad={() => setFrameReady(true)}
+            style={{ border: 0, position: 'absolute', top: 0, left: 0, height: '100%', width: '100%', opacity: frameReady ? 1 : 0, transition: 'opacity 0.4s ease' }} 
             allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" 
             allowFullScreen={true} 
           />
+          </>
         ) : (
           <img src={poster} alt="" className="absolute inset-0 w-full h-full object-cover" />
         )}

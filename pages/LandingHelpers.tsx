@@ -150,18 +150,18 @@ export const TRANSFORMATION_STORIES = [
 ];
 
 export const PAGE_PREVIEWS_ROW1 = [
-  '/renders/RENDER-1.jpg', '/renders/RENDER-2.jpg', '/renders/RENDER-3.jpg',
-  '/renders/RENDER-4.jpg', '/renders/RENDER-5.jpg', '/renders/RENDER-6.jpg',
-  '/renders/RENDER-7.jpg', '/renders/RENDER-8.jpg', '/renders/RENDER-9.jpg',
-  '/renders/RENDER-10.jpg', '/renders/RENDER-11.jpg', '/renders/RENDER-12.jpg',
-  '/renders/RENDER-13.jpg',
+  '/renders/RENDER-1.webp', '/renders/RENDER-2.webp', '/renders/RENDER-3.webp',
+  '/renders/RENDER-4.webp', '/renders/RENDER-5.webp', '/renders/RENDER-6.webp',
+  '/renders/RENDER-7.webp', '/renders/RENDER-8.webp', '/renders/RENDER-9.webp',
+  '/renders/RENDER-10.webp', '/renders/RENDER-11.webp', '/renders/RENDER-12.webp',
+  '/renders/RENDER-13.webp',
 ];
 
 export const PAGE_PREVIEWS_ROW2 = [
-  '/renders/RENDER-14.jpg', '/renders/RENDER-15.jpg', '/renders/RENDER-16.jpg',
-  '/renders/RENDER-17.jpg', '/renders/RENDER-18.jpg', '/renders/RENDER-19.jpg',
-  '/renders/RENDER-20.jpg', '/renders/RENDER-21.jpg', '/renders/RENDER-22.jpg',
-  '/renders/RENDER-23.jpg', '/renders/RENDER-24.jpg', '/renders/RENDER-25.jpg',
+  '/renders/RENDER-14.webp', '/renders/RENDER-15.webp', '/renders/RENDER-16.webp',
+  '/renders/RENDER-17.webp', '/renders/RENDER-18.webp', '/renders/RENDER-19.webp',
+  '/renders/RENDER-20.webp', '/renders/RENDER-21.webp', '/renders/RENDER-22.webp',
+  '/renders/RENDER-23.webp', '/renders/RENDER-24.webp', '/renders/RENDER-25.webp',
 ];
 
 export const FEAR_STATS = [
@@ -849,6 +849,7 @@ export const StudentRendersShowcase: React.FC = () => {
                 src={img} 
                 alt="3D Architecture & Interior Render" 
                 className="w-full h-full object-cover" 
+                loading="lazy"
                 decoding="async"
               />
               <div className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-xs px-2 py-0.5 rounded text-[9px] font-mono text-zinc-200 border border-white/10 flex items-center gap-1 pointer-events-none">
@@ -877,6 +878,7 @@ export const StudentRendersShowcase: React.FC = () => {
                 src={img} 
                 alt="3D Architecture & Interior Render" 
                 className="w-full h-full object-cover" 
+                loading="lazy"
                 decoding="async"
               />
               <div className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-xs px-2 py-0.5 rounded text-[9px] font-mono text-zinc-200 border border-white/10 flex items-center gap-1 pointer-events-none">

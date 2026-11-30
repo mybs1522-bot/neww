@@ -10,6 +10,19 @@ export default defineConfig(({ mode }) => {
         host: '0.0.0.0',
       },
       plugins: [react()],
+      build: {
+        target: 'es2020',
+        cssCodeSplit: true,
+        rollupOptions: {
+          output: {
+            // stable vendor chunks cache across deploys and download in parallel
+            manualChunks: {
+              react: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
+              motion: ['framer-motion'],
+            },
+          },
+        },
+      },
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
