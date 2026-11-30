@@ -418,13 +418,14 @@ const LandingPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* 9:16 Sales Video, streamed from Bunny Stream (library 598061) */}
+                {/* 9:16 Sales Video: Bunny Stream MP4 in a native player (iframe embed only as fallback) */}
                 <div className="phone-landing-4">
                   <HeroReelPlayer
                     aspect="portrait"
+                    src="https://vz-c6cf987c-954.b-cdn.net/77788e98-1851-4c96-bfb2-a1c74a031c7d/play_480p.mp4"
+                    srcHd="https://vz-c6cf987c-954.b-cdn.net/77788e98-1851-4c96-bfb2-a1c74a031c7d/play_720p.mp4"
                     poster="/videos/hero-sales-poster.webp"
                     bunnyEmbed="https://iframe.mediadelivery.net/embed/598061/77788e98-1851-4c96-bfb2-a1c74a031c7d"
-                    bunnyPrimary
                   />
                 </div>
 
