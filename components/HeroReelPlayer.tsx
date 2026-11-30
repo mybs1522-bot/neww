@@ -13,6 +13,8 @@ type HeroReelPlayerProps = {
   aspect?: 'portrait' | 'landscape';
   /** Bunny Stream embed URL (no query string), used only if the MP4 cannot load at all. */
   bunnyEmbed?: string;
+  /** Build-time HTML copy: poster and controls only, no video element. */
+  staticPreview?: boolean;
 };
 
 /*
@@ -27,6 +29,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
   poster = '/videos/hero-poster.webp',
   aspect = 'portrait',
   bunnyEmbed = DEFAULT_BUNNY,
+  staticPreview = false,
 }) => {
   const landscape = aspect === 'landscape';
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -153,7 +156,7 @@ export const HeroReelPlayer: React.FC<HeroReelPlayerProps> = ({
         {/* poster paints instantly, before any video data arrives */}
         <img src={poster} alt="" fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
 
-        {!useIframe ? (
+        {staticPreview ? null : !useIframe ? (
           <video
             ref={videoRef}
             src={chosenSrc}
